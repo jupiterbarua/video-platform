@@ -1,0 +1,6 @@
+# Only for laptop runs. CI needs no tfvars file.
+# Copy to terraform.tfvars (ignored by git).
+aws_profile = "vip"
+
+# host_instance_type = "t4g.small"
+# host_always_on     = false

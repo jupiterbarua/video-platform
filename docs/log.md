@@ -3,6 +3,14 @@
 One short entry per work session: what I did, what I learned, what blocks me.
 Newest first.
 
+## 2026-11-30 (evening)
+
+- core-api skeleton merged; `build.yml` pushed the first image to ECR – the GitHub → AWS
+  OIDC login works. Dependabot bumped sqlx to 0.9 and tower-http to 0.7.
+- All GitHub Actions pinned to commit SHAs.
+- Started Sprint 2: `envs/dev` (VPC, dev EC2 host, Cognito) and `terraform-dev.yml`
+  (plan on pull requests, apply on merge with the dev roles).
+
 ## 2026-11-30
 
 - Bootstrap applied: `10-foundation` (state bucket, ECR, GitHub OIDC, budgets) and
