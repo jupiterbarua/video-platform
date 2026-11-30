@@ -1,0 +1,45 @@
+# Keeps pinned dependencies up to date with weekly pull requests.
+# GitHub Actions are pinned to full commit SHAs with the version as a comment
+# (uses: owner/action@<sha> # vX.Y.Z); Dependabot updates both together.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      rust-minor-and-patch:
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "deps"
+
+  - package-ecosystem: docker
+    directory: /services/core-api
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "docker"
+
+  - package-ecosystem: terraform
+    directories:
+      - /infra/terraform/bootstrap/10-foundation
+      - /infra/terraform/bootstrap/20-ci-roles
+      - /infra/terraform/modules/github-terraform-roles
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "terraform"
