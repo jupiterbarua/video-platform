@@ -1,4 +1,4 @@
-# Your single AWS account, through your IAM Identity Center admin profile.
+# Your single AWS account, through the vip CLI profile (IAM user for now, see ADR 0009).
 provider "aws" {
   region  = var.region
   profile = var.aws_profile

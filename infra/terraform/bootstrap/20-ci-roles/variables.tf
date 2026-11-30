@@ -4,7 +4,7 @@ variable "region" {
 }
 
 variable "aws_profile" {
-  description = "AWS CLI profile (IAM Identity Center, AdministratorAccess)."
+  description = "AWS CLI profile with admin rights (IAM user access key for now; SSO later). Set to null when using aws-vault."
   type        = string
   default     = "vip"
 }
@@ -20,7 +20,7 @@ variable "name_prefix" {
 }
 
 variable "github_repository" {
-  description = "The app repository as owner/name."
+  description = "The app repository as used in GitHub's OIDC subject: owner@OWNER_ID/repo@REPO_ID (immutable format), or owner/repo for older repositories."
   type        = string
 }
 

@@ -3,6 +3,32 @@
 One short entry per work session: what I did, what I learned, what blocks me.
 Newest first.
 
+## 2026-11-30
+
+- Bootstrap applied: `10-foundation` (state bucket, ECR, GitHub OIDC, budgets) and
+  `20-ci-roles` (plan/apply roles per environment). State of `10-foundation` migrated
+  into the bucket.
+- The account already had a GitHub OIDC provider (from `rust-app-practice`): imported it
+  into Terraform instead of creating a second one.
+- Fence policy fixed three times. Lessons: IAM resource ARNs can't use a wildcard for the
+  service; IAM and S3 ARNs have an empty region part; IAM ARNs must start with a type
+  such as `role/`, `policy/` or `instance-profile/`.
+- GitHub repositories created after 15 July 2026 send an immutable OIDC subject:
+  `repo:owner@OWNER_ID/repo@REPO_ID:…`. Trust policies changed to
+  `jupiterbarua@28349947/video-platform@1466612512`.
+- GitHub environments created: `dev`, `staging` (only `main`), `production` (only
+  `main`, my approval).
+- Cleanup: removed an accidental nested copy of the repo and moved the Free-plan docs
+  into place.
+- Next: core-api skeleton, Docker, CI workflows; then `envs/dev`.
+
+## 2026-11-24
+
+- Found out: enabling IAM Identity Center creates an AWS Organization, and on the Free
+  plan that upgrades the account and makes the Free Tier credits expire.
+- Changed the login plan: IAM user with MFA and one CLI access key (aws-vault) for now;
+  normal upgrade to the paid plan before EKS; Identity Center after that (ADR 0009).
+
 ## 2026-11-21 (afternoon)
 
 - Decided to start with a single AWS account (ADR 0009). Multi-account (ADR 0007)
@@ -11,14 +37,8 @@ Newest first.
   `20-ci-roles` (plan/apply roles per environment, fenced by name prefix).
 - Learned: how AWS Organizations, OUs, SCPs and OrganizationAccountAccessRole work,
   and how Terraform separates environments with modules + one folder and state file each.
-- Next: enable IAM Identity Center, apply the two bootstrap stacks.
 
 ## 2026-11-21
 
 - Created the repository layout, README and decision records 0001–0008.
 - Wrote the first Terraform bootstrap (multi-account version).
-
-##2026-11-30
-- Bootstrap applied; existing GitHub OIDC provider imported instead of created.
-- Fix fence policy: list services explicitly
-- IAM resource ARNs can't have a wildcard service part, and global services like IAM and S3 need an empty region part
