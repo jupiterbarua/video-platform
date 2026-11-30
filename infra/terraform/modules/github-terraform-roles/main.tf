@@ -47,7 +47,7 @@ locals {
     "wafv2",
   ]
 
-    # ARN patterns of resources that belong to other environments.
+  # ARN patterns of resources that belong to other environments.
   # S3 and IAM ARNs have no region; IAM ARNs must start with a resource type.
   other_environment_arns = flatten([
     for env in local.other_environments : concat(
