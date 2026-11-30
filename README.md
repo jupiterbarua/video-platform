@@ -47,6 +47,8 @@ Deployments live in a second repository, `video-platform-gitops`, watched by Arg
 1. Read the decision records in [`docs/adr`](docs/adr).
 2. Set up the AWS foundation: [`infra/terraform/bootstrap/README.md`](infra/terraform/bootstrap/README.md).
 3. Install the pre-commit hooks: `pip install pre-commit && pre-commit install`.
+4. Run the API locally: `docker compose up --build`, then `curl localhost:8080/healthz`
+   (details in [`services/core-api/README.md`](services/core-api/README.md)).
 
 ## Planning documents
 
