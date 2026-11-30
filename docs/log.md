@@ -17,3 +17,6 @@ Newest first.
 
 - Created the repository layout, README and decision records 0001–0008.
 - Wrote the first Terraform bootstrap (multi-account version).
+
+##2026-11-30
+- Bootstrap applied; existing GitHub OIDC provider imported instead of created.
