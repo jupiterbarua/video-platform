@@ -20,3 +20,5 @@ Newest first.
 
 ##2026-11-30
 - Bootstrap applied; existing GitHub OIDC provider imported instead of created.
+- Fix fence policy: list services explicitly
+- IAM resource ARNs can't have a wildcard service part, and global services like IAM and S3 need an empty region part
