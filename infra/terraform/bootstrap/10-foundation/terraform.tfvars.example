@@ -1,3 +1,3 @@
 # Copy to terraform.tfvars (ignored by git) and fill in.
-github_repository   = "jupiterbarua/video-platform"
+github_repository = "jupiterbarua@28349947/video-platform@1466612512"
 budget_alert_emails = ["you@example.com"]
