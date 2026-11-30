@@ -22,12 +22,43 @@ terraform {
 locals {
   other_environments = [for env in var.all_environments : env if env != var.environment]
 
+  # AWS services whose ARNs contain the resource name. IAM does not allow a
+  # wildcard in the service part of an ARN, so each service is listed.
+  # Add a service here when the platform starts using it.
+  fenced_services = [
+    "autoscaling",
+    "backup",
+    "cloudwatch",
+    "dynamodb",
+    "eks",
+    "elasticache",
+    "elasticloadbalancing",
+    "events",
+    "kms",
+    "lambda",
+    "logs",
+    "rds",
+    "scheduler",
+    "secretsmanager",
+    "sns",
+    "sqs",
+    "ssm",
+    "states",
+    "wafv2",
+  ]
+
   # ARN patterns of resources that belong to other environments.
+  # S3 and IAM ARNs have no region; IAM ARNs must start with a resource type.
   other_environment_arns = flatten([
-    for env in local.other_environments : [
-      "arn:aws:*:*:*:*${var.name_prefix}-${env}*",
-      "arn:aws:s3:::${var.name_prefix}-${env}*",
-    ]
+    for env in local.other_environments : concat(
+      [for svc in local.fenced_services : "arn:aws:${svc}:*:*:*${var.name_prefix}-${env}*"],
+      [
+        "arn:aws:s3:::${var.name_prefix}-${env}*",
+        "arn:aws:iam::*:role/*${var.name_prefix}-${env}*",
+        "arn:aws:iam::*:policy/*${var.name_prefix}-${env}*",
+        "arn:aws:iam::*:instance-profile/*${var.name_prefix}-${env}*",
+      ],
+    )
   ])
 
   # State files this role must never read or change.
