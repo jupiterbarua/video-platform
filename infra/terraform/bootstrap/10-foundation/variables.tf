@@ -21,12 +21,12 @@ variable "name_prefix" {
 }
 
 variable "github_repository" {
-  description = "The app repository as owner/name."
+  description = "The app repository as used in GitHub's OIDC subject: owner@OWNER_ID/repo@REPO_ID (immutable format), or owner/repo for older repositories."
   type        = string
 
   validation {
-    condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.github_repository))
-    error_message = "Use the form owner/name."
+    condition     = can(regex("^[A-Za-z0-9_.-]+(@[0-9]+)?/[A-Za-z0-9_.-]+(@[0-9]+)?$", var.github_repository))
+    error_message = "Use owner@OWNER_ID/repo@REPO_ID, or owner/repo."
   }
 }
 
