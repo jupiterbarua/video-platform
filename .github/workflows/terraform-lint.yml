@@ -31,7 +31,7 @@ jobs:
 
       - name: Validate every stack (no AWS access needed)
         run: |
-          for dir in bootstrap/*/ modules/*/; do
+          for dir in bootstrap/*/ modules/*/ envs/*/; do
             echo "::group::$dir"
             terraform -chdir="$dir" init -backend=false -input=false
             terraform -chdir="$dir" validate

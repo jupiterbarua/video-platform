@@ -38,6 +38,10 @@ updates:
       - /infra/terraform/bootstrap/10-foundation
       - /infra/terraform/bootstrap/20-ci-roles
       - /infra/terraform/modules/github-terraform-roles
+      - /infra/terraform/modules/network
+      - /infra/terraform/modules/dev-host
+      - /infra/terraform/modules/cognito
+      - /infra/terraform/envs/dev
     schedule:
       interval: weekly
       day: monday
