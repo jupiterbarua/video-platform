@@ -1,0 +1,123 @@
+name: deploy-dev
+
+# Deploys core-api to the dev host after every successful image build on main.
+# GitHub never connects to the host: it asks AWS SSM to run deploy/dev/deploy.sh
+# there, using the vip-dev-deploy role (only usable from the GitHub environment
+# `dev`). Replaced by Argo CD in Phase 4.
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "core-api image tag (git SHA). Leave empty for the newest image in ECR."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write # GitHub OIDC token for AWS
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: eu-central-1
+  AWS_ACCOUNT_ID: "645314607648"
+  ECR_REPOSITORY: video-platform/core-api
+  HOST_NAME_TAG: vip-dev-host
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Log in to AWS (deploy role)
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/vip-dev-deploy
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Choose the image tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.image_tag }}
+          BUILD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          tag="${INPUT_TAG:-$BUILD_SHA}"
+          if [[ -z "$tag" ]]; then
+            tag=$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" \
+              --query 'sort_by(imageDetails,&imagePushedAt)[-1].imageTags[0]' --output text)
+          fi
+          # The tag ends up inside a shell command on the host: allow git SHAs only.
+          if [[ ! "$tag" =~ ^[0-9a-f]{7,40}$ ]]; then
+            echo "::error::Invalid image tag '$tag' (expected a git SHA)."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Deploying core-api:$tag"
+
+      - name: Find the dev host
+        id: host
+        run: |
+          read -r id state < <(aws ec2 describe-instances \
+            --filters "Name=tag:Name,Values=${HOST_NAME_TAG}" \
+                      "Name=instance-state-name,Values=pending,running,stopping,stopped" \
+            --query 'Reservations[0].Instances[0].[InstanceId,State.Name]' --output text)
+          echo "Host $id is $state"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          if [[ "$state" != "running" ]]; then
+            echo "::warning::The dev host is $state (outside working hours?). Nothing deployed. Start it with: aws ec2 start-instances --instance-ids $id – then re-run this workflow."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy through SSM
+        if: steps.host.outputs.skip != 'true'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          INSTANCE_ID: ${{ steps.host.outputs.id }}
+        run: |
+          registry="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+          compose_b64=$(base64 -w0 deploy/dev/docker-compose.yml)
+          script_b64=$(base64 -w0 deploy/dev/deploy.sh)
+          command="export CORE_API_TAG='${TAG}' ECR_REGISTRY='${registry}' COMPOSE_B64='${compose_b64}'; echo '${script_b64}' | base64 -d | bash"
+          params=$(jq -n --arg c "$command" '{commands: [$c], executionTimeout: ["600"]}')
+
+          command_id=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "deploy core-api ${TAG:0:12}" \
+            --parameters "$params" \
+            --query Command.CommandId --output text)
+          echo "SSM command: $command_id"
+
+          # Poll until the command has finished (up to 10 minutes).
+          status=Pending
+          for _ in $(seq 1 120); do
+            sleep 5
+            status=$(aws ssm get-command-invocation --command-id "$command_id" \
+              --instance-id "$INSTANCE_ID" --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Pending|InProgress|Delayed) continue ;; *) break ;; esac
+          done
+
+          echo "::group::Output from the dev host"
+          aws ssm get-command-invocation --command-id "$command_id" --instance-id "$INSTANCE_ID" \
+            --query StandardOutputContent --output text
+          echo "::endgroup::"
+          errors=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$INSTANCE_ID" \
+            --query StandardErrorContent --output text)
+          if [[ -n "$errors" && "$errors" != "None" ]]; then
+            echo "::group::Errors from the dev host"; echo "$errors"; echo "::endgroup::"
+          fi
+
+          {
+            echo "### deploy-dev: ${status}"
+            echo "core-api \`${TAG}\` on \`${INSTANCE_ID}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [[ "$status" == "Success" ]]

@@ -1,0 +1,47 @@
+# Services on the dev host (vip-dev-host), managed by deploy.sh through SSM.
+# Lives at /opt/vip/docker-compose.yml on the host. Values come from /opt/vip/.env:
+#   ECR_REGISTRY, CORE_API_TAG, POSTGRES_PASSWORD (generated on the host, never in Git)
+#
+# Replaced by Argo CD + k3s in Phase 4.
+
+name: vip
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vip
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing in .env}
+      POSTGRES_DB: video_platform
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vip -d video_platform"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  core-api:
+    image: ${ECR_REGISTRY:?}/video-platform/core-api:${CORE_API_TAG:?CORE_API_TAG missing in .env}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://vip:${POSTGRES_PASSWORD}@postgres:5432/video_platform
+      RUST_LOG: info,core_api=debug
+    ports:
+      # Only reachable on the host itself; from your laptop use SSM port forwarding.
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging: *logging
+
+volumes:
+  pgdata: {}
