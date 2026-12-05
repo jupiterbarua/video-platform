@@ -3,6 +3,14 @@
 One short entry per work session: what I did, what I learned, what blocks me.
 Newest first.
 
+## 2026-12-05
+
+- PR #6 merged: terraform-dev applied the dev environment from GitHub (19 resources):
+  VPC, vip-dev-host, Cognito pool `eu-central-1_X8DFY8twy`. SSM session to the host
+  works; Docker 25 + Compose v5.8.1 installed by user data.
+- Started the dev deployment: role `vip-dev-deploy`, `deploy/dev` (Compose + deploy.sh),
+  `deploy-dev.yml` (SSM Run Command after each image build).
+
 ## 2026-11-30 (evening)
 
 - core-api skeleton merged; `build.yml` pushed the first image to ECR – the GitHub → AWS

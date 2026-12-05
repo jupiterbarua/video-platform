@@ -3,6 +3,10 @@ output "instance_id" {
   value       = aws_instance.host.id
 }
 
+output "instance_arn" {
+  value = aws_instance.host.arn
+}
+
 output "role_name" {
   description = "Instance role; services on the host get AWS access through it."
   value       = aws_iam_role.host.name

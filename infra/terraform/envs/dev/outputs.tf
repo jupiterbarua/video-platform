@@ -7,6 +7,11 @@ output "dev_host_instance_id" {
   value       = module.dev_host.instance_id
 }
 
+output "deploy_role_arn" {
+  description = "Used by .github/workflows/deploy-dev.yml."
+  value       = aws_iam_role.deploy.arn
+}
+
 output "cognito_user_pool_id" {
   value = module.cognito.user_pool_id
 }

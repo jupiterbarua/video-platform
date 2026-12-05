@@ -42,6 +42,7 @@ Prefer applying through CI, so the state history matches the pull requests.
 | Schedules | `vip-dev-host-start`, `vip-dev-host-stop` | Start 08:00 Mon–Fri, stop 20:00 daily (Europe/Berlin) |
 | Cognito user pool | `vip-dev-recruiters` | E-mail login, admin-created users only (invite-only), optional TOTP MFA, `custom:company_id` |
 | Cognito app client | `vip-dev-recruiter-web` | Public client for the web app: SRP login + refresh tokens |
+| IAM role | `vip-dev-deploy` | GitHub `deploy-dev.yml` (environment `dev` only): SSM Run Command on the dev host, nothing else. See `deploy/dev/README.md` |
 
 Get a shell on the host (no SSH, no open port):
 
