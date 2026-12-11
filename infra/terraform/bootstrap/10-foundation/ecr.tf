@@ -3,9 +3,9 @@
 resource "aws_ecr_repository" "service" {
   for_each = toset(var.services)
 
-  name = "${var.project}/${each.key}"
+  name                 = "${var.project}/${each.key}"
   image_tag_mutability = "IMMUTABLE"
-  
+
   image_scanning_configuration {
     scan_on_push = true
   }
@@ -13,7 +13,7 @@ resource "aws_ecr_repository" "service" {
   encryption_configuration {
     encryption_type = "AES256"
   }
-  
+
 }
 
 # Keep only the newest images, to limit storage costs.
