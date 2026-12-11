@@ -1,0 +1,33 @@
+#!/bin/bash
+# Dev host bootstrap (Amazon Linux 2023, arm64). Runs once, on first boot.
+# Log: /var/log/cloud-init-output.log
+set -euxo pipefail
+
+# Docker and the ECR credential helper (pulls images with the instance role, no keys).
+dnf install -y docker amazon-ecr-credential-helper
+systemctl enable --now docker
+usermod -aG docker ec2-user
+
+# Docker Compose plugin, verified against the published checksum.
+COMPOSE_VERSION="${compose_version}"
+PLUGIN_DIR=/usr/local/lib/docker/cli-plugins
+mkdir -p "$PLUGIN_DIR"
+cd /tmp
+curl -fsSLo docker-compose "https://github.com/docker/compose/releases/download/$${COMPOSE_VERSION}/docker-compose-linux-aarch64"
+curl -fsSLo docker-compose.sha256 "https://github.com/docker/compose/releases/download/$${COMPOSE_VERSION}/docker-compose-linux-aarch64.sha256"
+echo "$(cut -d' ' -f1 docker-compose.sha256)  docker-compose" | sha256sum -c -
+install -m 0755 docker-compose "$PLUGIN_DIR/docker-compose"
+
+# Use the credential helper for our ECR registry (for root and for SSM sessions).
+for home in /root /home/ec2-user; do
+  mkdir -p "$home/.docker"
+  cat > "$home/.docker/config.json" <<'JSON'
+{ "credHelpers": { "${ecr_registry}": "ecr-login" } }
+JSON
+done
+chown -R ec2-user:ec2-user /home/ec2-user/.docker
+
+# Where docker-compose.yml and .env for the dev deployment will live.
+install -d -m 0755 /opt/vip
+
+echo "dev host ready: $(docker --version), $(docker compose version)"
