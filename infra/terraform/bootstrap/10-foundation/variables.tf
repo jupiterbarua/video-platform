@@ -14,9 +14,16 @@ variable "project" {
   default = "video-platform"
 }
 
-variable "budget_alert_emails" {
-  description = "Who gets the budget alert emails. A list, even for one address."
-  type        = list(string)
+variable "name_prefix" {
+  description = "Every resource name starts with this, e.g. vip-dev-..."
+  type        = string
+  default     = "vip"
+}
+
+variable "noncurrent_version_days" {
+  description = "How long old versions of state files are kept."
+  type        = number
+  default     = 90
 }
 
 variable "github_repository" {
@@ -30,9 +37,30 @@ variable "github_repository" {
 }
 
 variable "services" {
-  description = "One ECR repository per service"
-  type = list(string)
+  description = "One ECR repository per service."
+  type        = list(string)
   default     = ["core-api", "ai-service", "question-video-generator"]
+}
+
+variable "images_to_keep" {
+  type    = number
+  default = 50
+}
+
+variable "budget_alert_emails" {
+  description = "Who gets the budget alert emails. A list, even for one address."
+  type        = list(string)
+}
+
+variable "budget_limits_usd" {
+  description = "Monthly budgets: the whole account, and per environment (by the Environment tag)."
+  type        = map(number)
+  default = {
+    account = 250
+    dev     = 30
+    staging = 60
+    prod    = 150
+  }
 }
 
 variable "activate_cost_allocation_tag" {
