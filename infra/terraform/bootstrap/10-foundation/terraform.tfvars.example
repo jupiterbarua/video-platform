@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars (ignored by git): cp terraform.tfvars.example terraform.tfvars
+# owner@OWNER_ID/repo@REPO_ID, as GitHub writes it in the OIDC token.
+github_repository = "jupiterbarua@28349947/video-platform-v2@1466612512"
+
+# Budget alerts go here. Must be a list: ["a@example.com"] or ["a@example.com", "b@example.com"].
+budget_alert_emails = ["you@example.com"]
