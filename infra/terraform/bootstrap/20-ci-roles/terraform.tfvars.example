@@ -1,0 +1,3 @@
+# Copy to terraform.tfvars (ignored by git): cp terraform.tfvars.example terraform.tfvars
+# Same value as in ../10-foundation.
+github_repository = "jupiterbarua@28349947/video-platform-v2@1485132209"

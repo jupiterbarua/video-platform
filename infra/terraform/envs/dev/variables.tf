@@ -25,3 +25,8 @@ variable "host_always_on" {
   type        = bool
   default     = false
 }
+variable "github_repository" {
+  description = "Repo as GitHub writes it in the OIDC token: owner@OWNER_ID/repo@REPO_ID."
+  type        = string
+  default     = "jupiterbarua@28349947/video-platform@1466612512"
+}

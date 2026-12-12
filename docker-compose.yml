@@ -1,0 +1,40 @@
+# Local development: core-api + PostgreSQL.
+#   docker compose up --build
+#   curl localhost:8080/healthz
+#
+# LocalStack (S3, SQS) is added when the first service needs them (question videos, M1).
+
+name: video-platform
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: vip
+      POSTGRES_PASSWORD: vip-local   # local only, never used outside this file
+      POSTGRES_DB: video_platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vip -d video_platform"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  core-api:
+    build:
+      context: .
+      dockerfile: services/core-api/Dockerfile
+    environment:
+      DATABASE_URL: postgres://vip:vip-local@postgres:5432/video_platform
+      RUST_LOG: info,core_api=debug
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata: {}

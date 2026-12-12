@@ -1,0 +1,3 @@
+# Only for laptop runs (normally the pipeline plans and applies dev).
+# Copy to terraform.tfvars (ignored by git): cp terraform.tfvars.example terraform.tfvars
+aws_profile = "vip"
