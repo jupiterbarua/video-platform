@@ -5,7 +5,7 @@
 # cargo-chef caches dependency builds: when only our code changes, the
 # dependencies layer is reused and rebuilds take seconds instead of minutes.
 
-FROM rust:1-bookworm AS chef
+FROM rust:1-trixie AS chef
 RUN cargo install cargo-chef --locked
 WORKDIR /app
 
@@ -26,7 +26,7 @@ COPY crates ./crates
 RUN cargo build --release --locked --bin core-api
 
 # 3. Small runtime image: no shell, no package manager, runs as non-root.
-FROM gcr.io/distroless/cc-debian12:nonroot
+FROM gcr.io/distroless/cc-debian13:nonroot
 COPY --from=builder /app/target/release/core-api /usr/local/bin/core-api
 ENV PORT=8080
 EXPOSE 8080
