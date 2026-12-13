@@ -75,10 +75,15 @@ resource "aws_cognito_user_pool_client" "web" {
 
   generate_secret = false # browser app: a secret could not be kept secret
 
-  explicit_auth_flows = [
-    "ALLOW_USER_SRP_AUTH",
-    "ALLOW_REFRESH_TOKEN_AUTH",
-  ]
+  # explicit_auth_flows = [
+  #   "ALLOW_USER_SRP_AUTH",
+  #   "ALLOW_REFRESH_TOKEN_AUTH",
+  # ]
+
+  explicit_auth_flows = concat(
+    ["ALLOW_USER_SRP_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"],
+    var.allow_password_auth ? ["ALLOW_USER_PASSWORD_AUTH"] : [],
+  )
 
   prevent_user_existence_errors = "ENABLED"
   enable_token_revocation       = true
@@ -96,3 +101,4 @@ resource "aws_cognito_user_pool_client" "web" {
   read_attributes  = ["email", "email_verified", "custom:company_id"]
   write_attributes = ["email"]
 }
+

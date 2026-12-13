@@ -8,3 +8,9 @@ variable "deletion_protection" {
   type        = bool
   default     = true
 }
+
+variable "allow_password_auth" {
+  description = "Allow USER_PASSWORD_AUTH, so logins can be tested with the AWS CLI. Dev only; browsers use SRP."
+  type        = bool
+  default     = false
+}

@@ -8,7 +8,7 @@ locals {
   switches = {
     dev_host     = true  # EC2 t4g.small: ~0.02 USD/hour while running; stops 20:00, starts 08:00 Mon–Fri
     rds          = false # RDS PostgreSQL db.t4g.micro: ~0.02 USD/hour + storage, runs 24/7 while on
-    cognito      = false # recruiter login: free at this size
+    cognito      = true  # recruiter login: free at this size
     media_bucket = false # S3 bucket for videos: cents at test size
   }
 }
