@@ -2,6 +2,7 @@
 //! This skeleton only has the health endpoints; features arrive in Sprint 2+.
 
 pub mod config;
+pub mod invites;
 pub mod routes;
 
 use axum::Router;

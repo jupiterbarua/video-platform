@@ -1,12 +1,14 @@
 use anyhow::{Context, Result};
-use core_api::{app, config::Config, AppState};
-use sqlx::postgres::PgPoolOptions;
+use core_api::{app, config::Config, invites, AppState};
+use sqlx::{postgres::PgPoolOptions, PgPool};
 use tracing_subscriber::{fmt, EnvFilter};
 
 #[tokio::main]
 async fn main() -> Result<()> {
     init_tracing();
 
+    // `core-api` alone starts the server; `core-api <command> ...` runs a one-off task.
+    let args: Vec<String> = std::env::args().skip(1).collect();
     let config = Config::from_env()?;
     tracing::info!(listen_addr = %config.listen_addr, "starting core-api");
 
@@ -25,6 +27,12 @@ async fn main() -> Result<()> {
         tracing::info!("database migrations applied");
     }
 
+    if let Some(command) = args.first() {
+        return run_command(command, &args[1..], &db).await;
+    }
+
+    tracing::info!(listen_addr = %config.listen_addr, "starting core-api");
+
     let listener = tokio::net::TcpListener::bind(config.listen_addr)
         .await
         .with_context(|| format!("could not bind {}", config.listen_addr))?;
@@ -37,6 +45,32 @@ async fn main() -> Result<()> {
     db.close().await;
     tracing::info!("core-api stopped");
     Ok(())
+}
+
+/// One-off operator tasks, run inside the container, e.g.
+///   docker compose exec core-api /usr/local/bin/core-api create-invite --company "Acme GmbH"
+async fn run_command(command: &str, args: &[String], db: &PgPool) -> Result<()> {
+    match command {
+        "create-invite" => {
+            let company = flag(args, "--company")
+                .context("usage: core-api create-invite --company <name> [--days <1-90>]")?;
+            let days = flag(args, "--days")
+                .unwrap_or("14")
+                .parse()
+                .context("--days must be a number")?;
+            let code = invites::create_company_invite(db, company, days).await?;
+            tracing::info!(company, days, "invite code created");
+            println!("{code}");
+            Ok(())
+        }
+        other => anyhow::bail!("unknown command '{other}' (known: create-invite)"),
+    }
+}
+
+/// The value after a flag: `--company "Acme GmbH"` gives `Acme GmbH`.
+fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
+    let position = args.iter().position(|arg| arg == name)?;
+    args.get(position + 1).map(String::as_str)
 }
 
 /// JSON logs, one line per event. Level from RUST_LOG (default: info).
