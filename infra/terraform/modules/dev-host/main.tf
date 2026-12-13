@@ -108,10 +108,15 @@ resource "aws_instance" "host" {
 
   tags = { Name = "${var.name}-host" }
 
+  # lifecycle {
+  #   # A newer AMI must not replace the instance on every plan; replace it on purpose
+  #   # with: terraform apply -replace=module.dev_host.aws_instance.host
+  #   ignore_changes = [ami]
+  # }
   lifecycle {
-    # A newer AMI must not replace the instance on every plan; replace it on purpose
-    # with: terraform apply -replace=module.dev_host.aws_instance.host
-    ignore_changes = [ami]
+    # A newer AMI must not replace the instance on every plan.
+    # The public IP setting only matters at launch; a stopped instance reads as false.
+    ignore_changes = [ami, associate_public_ip_address]
   }
 }
 
