@@ -84,7 +84,7 @@ resource "aws_cognito_user_pool_client" "web" {
     ["ALLOW_USER_SRP_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"],
     var.allow_password_auth ? ["ALLOW_USER_PASSWORD_AUTH"] : [],
   )
-  
+
   prevent_user_existence_errors = "ENABLED"
   enable_token_revocation       = true
 

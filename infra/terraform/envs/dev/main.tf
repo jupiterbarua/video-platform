@@ -57,8 +57,8 @@ module "rds" {
 }
 
 module "cognito" {
-  source = "../../modules/cognito"
-  count  = local.switches.cognito ? 1 : 0
+  source              = "../../modules/cognito"
+  count               = local.switches.cognito ? 1 : 0
   allow_password_auth = true # dev: test logins with the AWS CLI
   name                = local.name
   deletion_protection = false # dev data is disposable
