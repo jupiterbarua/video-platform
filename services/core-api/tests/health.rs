@@ -1,13 +1,13 @@
 //! Tests that run without a database: the pool connects lazily, so /healthz works
 //! and /readyz reports the database as unavailable.
 
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use axum::{
     body::{to_bytes, Body},
     http::{Request, StatusCode},
 };
-use core_api::{app, AppState};
+use core_api::{app, idp::DisabledIdp, AppState};
 use serde_json::Value;
 use sqlx::postgres::PgPoolOptions;
 use tower::ServiceExt;
@@ -18,7 +18,10 @@ fn state_without_database() -> AppState {
         // Port 1 is never a PostgreSQL server, so every connection attempt fails fast.
         .connect_lazy("postgres://test:test@127.0.0.1:1/test")
         .expect("a valid connection string");
-    AppState { db }
+    AppState {
+        db,
+        idp: Arc::new(DisabledIdp),
+    }
 }
 
 async fn get(path: &str) -> (StatusCode, Value) {

@@ -17,6 +17,8 @@ pub struct Config {
     pub db_acquire_timeout: Duration,
     /// Run pending migrations on startup.
     pub run_migrations: bool,
+    /// Cognito user pool for recruiter logins. Without it, signup answers 503.
+    pub cognito_user_pool_id: Option<String>,
 }
 
 impl Config {
@@ -45,6 +47,9 @@ impl Config {
             db_max_connections,
             db_acquire_timeout: Duration::from_secs(db_acquire_timeout_secs),
             run_migrations,
+            cognito_user_pool_id: env::var("COGNITO_USER_POOL_ID")
+                .ok()
+                .filter(|id| !id.is_empty()),
         })
     }
 }
