@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /services/core-api
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directories:
+      - /infra/terraform/bootstrap/10-foundation
+      - /infra/terraform/bootstrap/20-ci-roles
+      - /infra/terraform/envs/dev
+    schedule:
+      interval: weekly
