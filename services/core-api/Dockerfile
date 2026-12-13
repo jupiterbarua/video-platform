@@ -26,7 +26,7 @@ COPY crates ./crates
 RUN cargo build --release --locked --bin core-api
 
 # 3. Small runtime image: no shell, no package manager, runs as non-root.
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:df62ac7989cb1de3fe91497ed50fdb5148534baafcb75bdabef0a5f7b965f7a2
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
 COPY --from=builder /app/target/release/core-api /usr/local/bin/core-api
 ENV PORT=8080
 EXPOSE 8080
