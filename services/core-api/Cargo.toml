@@ -25,6 +25,7 @@ aws-sdk-cognitoidentityprovider.workspace = true
 thiserror.workspace = true
 jsonwebtoken.workspace = true
 reqwest.workspace = true
+chrono.workspace = true
 
 [dev-dependencies]
 tower = { workspace = true, features = ["util"] }
