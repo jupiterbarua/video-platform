@@ -1,5 +1,12 @@
 use anyhow::{Context, Result};
-use core_api::{app, config::Config, invites, AppState};
+use std::sync::Arc;
+
+use core_api::{
+    app,
+    config::Config,
+    idp::{CognitoIdp, DisabledIdp, IdentityProvider},
+    invites, AppState,
+};
 use sqlx::{postgres::PgPoolOptions, PgPool};
 use tracing_subscriber::{fmt, EnvFilter};
 
@@ -10,7 +17,6 @@ async fn main() -> Result<()> {
     // `core-api` alone starts the server; `core-api <command> ...` runs a one-off task.
     let args: Vec<String> = std::env::args().skip(1).collect();
     let config = Config::from_env()?;
-    tracing::info!(listen_addr = %config.listen_addr, "starting core-api");
 
     let db = PgPoolOptions::new()
         .max_connections(config.db_max_connections)
@@ -37,7 +43,19 @@ async fn main() -> Result<()> {
         .await
         .with_context(|| format!("could not bind {}", config.listen_addr))?;
 
-    axum::serve(listener, app(AppState { db: db.clone() }))
+    let idp: Arc<dyn IdentityProvider> = match &config.cognito_user_pool_id {
+        Some(pool_id) => Arc::new(CognitoIdp::new(pool_id.clone()).await),
+        None => {
+            tracing::warn!("COGNITO_USER_POOL_ID not set: signup is disabled");
+            Arc::new(DisabledIdp)
+        }
+    };
+
+    let state = AppState {
+        db: db.clone(),
+        idp,
+    };
+    axum::serve(listener, app(state))
         .with_graceful_shutdown(shutdown_signal())
         .await
         .context("server error")?;
