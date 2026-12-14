@@ -25,6 +25,9 @@ aws-config = { version = "1", features = ["behavior-version-latest"] }
 aws-sdk-cognitoidentityprovider = "1"
 thiserror = "2"
 uuid = { version = "1", features = ["v4", "serde"] }
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs", "use_pem"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json"] }
+
 
 
 [profile.release]

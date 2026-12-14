@@ -5,7 +5,9 @@ use core_api::{
     app,
     config::Config,
     idp::{CognitoIdp, DisabledIdp, IdentityProvider},
-    invites, AppState,
+    invites,
+    jwt::JwtVerifier,
+    AppState,
 };
 use sqlx::{postgres::PgPoolOptions, PgPool};
 use tracing_subscriber::{fmt, EnvFilter};
@@ -51,9 +53,21 @@ async fn main() -> Result<()> {
         }
     };
 
+    let jwt = match (&config.cognito_issuer, &config.cognito_client_id) {
+        (Some(issuer), Some(client_id)) => Some(Arc::new(JwtVerifier::for_cognito(
+            issuer.clone(),
+            client_id.clone(),
+        ))),
+        _ => {
+            tracing::warn!("COGNITO_ISSUER or COGNITO_CLIENT_ID not set: login is disabled");
+            None
+        }
+    };
+
     let state = AppState {
         db: db.clone(),
         idp,
+        jwt,
     };
     axum::serve(listener, app(state))
         .with_graceful_shutdown(shutdown_signal())

@@ -19,6 +19,9 @@ pub struct Config {
     pub run_migrations: bool,
     /// Cognito user pool for recruiter logins. Without it, signup answers 503.
     pub cognito_user_pool_id: Option<String>,
+    /// Token issuer (the user pool's URL) and app client, for verifying logins.
+    pub cognito_issuer: Option<String>,
+    pub cognito_client_id: Option<String>,
 }
 
 impl Config {
@@ -47,13 +50,18 @@ impl Config {
             db_max_connections,
             db_acquire_timeout: Duration::from_secs(db_acquire_timeout_secs),
             run_migrations,
-            cognito_user_pool_id: env::var("COGNITO_USER_POOL_ID")
-                .ok()
-                .filter(|id| !id.is_empty()),
+            cognito_user_pool_id: maybe("COGNITO_USER_POOL_ID"),
+            cognito_issuer: maybe("COGNITO_ISSUER"),
+            cognito_client_id: maybe("COGNITO_CLIENT_ID"),
         })
     }
 }
 
 fn optional(key: &str, default: &str) -> String {
     env::var(key).unwrap_or_else(|_| default.to_string())
+}
+
+/// An environment variable that may be missing; empty counts as missing.
+fn maybe(name: &str) -> Option<String> {
+    env::var(name).ok().filter(|value| !value.is_empty())
 }

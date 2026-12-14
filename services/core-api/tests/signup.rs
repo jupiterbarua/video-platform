@@ -41,6 +41,7 @@ async fn signup(db: &PgPool, fail_idp: bool, body: Value) -> (StatusCode, Value)
     let state = AppState {
         db: db.clone(),
         idp: Arc::new(FakeIdp { fail: fail_idp }),
+        jwt: None,
     };
     let request = Request::post("/auth/signup")
         .header(header::CONTENT_TYPE, "application/json")

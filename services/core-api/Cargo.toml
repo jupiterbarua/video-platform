@@ -23,6 +23,8 @@ async-trait.workspace = true
 aws-config.workspace = true
 aws-sdk-cognitoidentityprovider.workspace = true
 thiserror.workspace = true
+jsonwebtoken.workspace = true
+reqwest.workspace = true
 
 [dev-dependencies]
 tower = { workspace = true, features = ["util"] }
