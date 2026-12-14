@@ -84,7 +84,7 @@ jobs:
           registry="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
           compose_b64=$(base64 -w0 deploy/dev/docker-compose.yml)
           script_b64=$(base64 -w0 deploy/dev/deploy.sh)
-          command="export CORE_API_TAG='${TAG}' ECR_REGISTRY='${registry}' COMPOSE_B64='${compose_b64}'; echo '${script_b64}' | base64 -d | bash"
+          command="export CORE_API_TAG='${TAG}' ECR_REGISTRY='${registry}' AWS_REGION='${AWS_REGION}' COMPOSE_B64='${compose_b64}'; echo '${script_b64}' | base64 -d | bash"
           params=$(jq -n --arg c "$command" '{commands: [$c], executionTimeout: ["600"]}')
 
           command_id=$(aws ssm send-command \
