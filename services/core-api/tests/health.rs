@@ -21,6 +21,7 @@ fn state_without_database() -> AppState {
     AppState {
         db,
         idp: Arc::new(DisabledIdp),
+        jwt: None,
     }
 }
 

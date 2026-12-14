@@ -1,9 +1,11 @@
 //! core-api: the M1 REST service (organizations, questions, interviews).
 
+pub mod auth;
 pub mod config;
 pub mod error;
 pub mod idp;
 pub mod invites;
+pub mod jwt;
 pub mod routes;
 
 use std::sync::Arc;
@@ -17,6 +19,8 @@ use tower_http::trace::TraceLayer;
 pub struct AppState {
     pub db: PgPool,
     pub idp: Arc<dyn idp::IdentityProvider>,
+    /// Verifies login tokens. `None` when Cognito isn't configured: protected routes answer 503.
+    pub jwt: Option<Arc<jwt::JwtVerifier>>,
 }
 
 /// Builds the HTTP router. Kept separate from `main` so tests can call it directly.
@@ -24,6 +28,7 @@ pub fn app(state: AppState) -> Router {
     Router::new()
         .merge(routes::health::router())
         .merge(routes::auth::router())
+        .merge(routes::me::router())
         .layer(TraceLayer::new_for_http())
         .with_state(state)
 }
