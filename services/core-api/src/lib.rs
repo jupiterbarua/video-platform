@@ -29,6 +29,7 @@ pub fn app(state: AppState) -> Router {
         .merge(routes::health::router())
         .merge(routes::auth::router())
         .merge(routes::me::router())
+        .merge(routes::jobs::router())
         .layer(TraceLayer::new_for_http())
         .with_state(state)
 }
