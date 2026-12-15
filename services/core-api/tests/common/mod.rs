@@ -13,7 +13,13 @@ use axum::{
     body::{to_bytes, Body},
     http::{header, Method, Request, StatusCode},
 };
-use core_api::{app, idp::DisabledIdp, jwt::JwtVerifier, AppState};
+use core_api::{
+    ai::{DisabledGenerator, QuestionGenerator},
+    app,
+    idp::DisabledIdp,
+    jwt::JwtVerifier,
+    AppState,
+};
 use jsonwebtoken::{encode, jwk::JwkSet, Algorithm, EncodingKey, Header};
 use serde_json::{json, Value};
 use sqlx::PgPool;
@@ -45,8 +51,13 @@ pub fn token(sub: &str) -> String {
     .unwrap()
 }
 
-/// App state whose verifier trusts the test key.
+/// App state whose verifier trusts the test key; no AI.
 pub fn state(db: PgPool) -> AppState {
+    state_with_generator(db, Arc::new(DisabledGenerator))
+}
+
+/// The same, with a question generator (usually a fake).
+pub fn state_with_generator(db: PgPool, generator: Arc<dyn QuestionGenerator>) -> AppState {
     let jwks: JwkSet = serde_json::from_str(TEST_JWKS).unwrap();
     AppState {
         db,
@@ -54,6 +65,7 @@ pub fn state(db: PgPool) -> AppState {
         jwt: Some(Arc::new(
             JwtVerifier::with_keys(ISSUER.into(), CLIENT_ID.into(), &jwks).unwrap(),
         )),
+        generator,
     }
 }
 
@@ -81,6 +93,17 @@ pub async fn send(
     token: Option<&str>,
     body: Option<Value>,
 ) -> (StatusCode, Value) {
+    send_to(state(db.clone()), method, path, token, body).await
+}
+
+/// The same, against a given app state.
+pub async fn send_to(
+    state: AppState,
+    method: Method,
+    path: &str,
+    token: Option<&str>,
+    body: Option<Value>,
+) -> (StatusCode, Value) {
     let mut request = Request::builder().method(method).uri(path);
     if let Some(token) = token {
         request = request.header(header::AUTHORIZATION, format!("Bearer {token}"));
@@ -92,7 +115,7 @@ pub async fn send(
         }
         None => Body::empty(),
     };
-    let response = app(state(db.clone()))
+    let response = app(state)
         .oneshot(request.body(body).unwrap())
         .await
         .unwrap();

@@ -22,6 +22,8 @@ pub struct Config {
     /// Token issuer (the user pool's URL) and app client, for verifying logins.
     pub cognito_issuer: Option<String>,
     pub cognito_client_id: Option<String>,
+    /// Bedrock model (or inference profile) ID for question generation.
+    pub bedrock_model_id: Option<String>,
 }
 
 impl Config {
@@ -53,6 +55,7 @@ impl Config {
             cognito_user_pool_id: maybe("COGNITO_USER_POOL_ID"),
             cognito_issuer: maybe("COGNITO_ISSUER"),
             cognito_client_id: maybe("COGNITO_CLIENT_ID"),
+            bedrock_model_id: maybe("BEDROCK_MODEL_ID"),
         })
     }
 }

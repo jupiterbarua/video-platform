@@ -100,7 +100,7 @@ async fn invalid_job_is_400_and_unknown_id_is_404(db: PgPool) {
     bad["question_count"] = json!(99);
     let (status, body) = send(&db, Method::POST, "/jobs", Some(&anna), Some(bad)).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(body["error"], "question_count must be between 1 and 20");
+    assert_eq!(body["error"], "question_count must be between 3 and 10");
 
     let path = format!("/jobs/{}", uuid::Uuid::new_v4());
     assert_eq!(
@@ -115,3 +115,11 @@ async fn jobs_need_a_login(db: PgPool) {
     let (status, _) = send(&db, Method::GET, "/jobs", None, None).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
 }
+// #[test]
+// fn question_count_boundaries() {
+//     for (count, ok) in [(2, false), (3, true), (10, true), (11, false)] {
+//         let mut j = job();
+//         j.question_count = count;
+//         assert_eq!(validate(j).is_ok(), ok, "question_count {count}");
+//     }
+// }

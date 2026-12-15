@@ -125,8 +125,11 @@ fn validate(mut job: CreateJob) -> Result<CreateJob, ApiError> {
     if !["junior", "mid", "senior", "lead"].contains(&job.seniority.as_str()) {
         return bad("seniority must be junior, mid, senior or lead");
     }
-    if !(1..=20).contains(&job.question_count) {
-        return bad("question_count must be between 1 and 20");
+    // if !(1..=20).contains(&job.question_count) {
+    //     return bad("question_count must be between 1 and 20");
+    // }
+    if !(3..=10).contains(&job.question_count) {
+        return bad("question_count must be between 3 and 10");
     }
     Ok(job)
 }
@@ -159,6 +162,15 @@ mod tests {
     #[test]
     fn a_valid_job_is_trimmed_and_accepted() {
         assert_eq!(validate(job()).unwrap().title, "Senior Rust Developer");
+    }
+
+    #[test]
+    fn question_count_boundaries() {
+        for (count, ok) in [(2, false), (3, true), (10, true), (11, false)] {
+            let mut j = job();
+            j.question_count = count;
+            assert_eq!(validate(j).is_ok(), ok, "question_count {count}");
+        }
     }
 
     #[test]

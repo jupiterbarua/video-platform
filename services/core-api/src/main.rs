@@ -2,6 +2,7 @@ use anyhow::{Context, Result};
 use std::sync::Arc;
 
 use core_api::{
+    ai::{BedrockGenerator, DisabledGenerator, QuestionGenerator},
     app,
     config::Config,
     idp::{CognitoIdp, DisabledIdp, IdentityProvider},
@@ -64,10 +65,19 @@ async fn main() -> Result<()> {
         }
     };
 
+    let generator: Arc<dyn QuestionGenerator> = match &config.bedrock_model_id {
+        Some(model_id) => Arc::new(BedrockGenerator::new(model_id.clone()).await),
+        None => {
+            tracing::warn!("BEDROCK_MODEL_ID not set: question generation is disabled");
+            Arc::new(DisabledGenerator)
+        }
+    };
+
     let state = AppState {
         db: db.clone(),
         idp,
         jwt,
+        generator,
     };
     axum::serve(listener, app(state))
         .with_graceful_shutdown(shutdown_signal())
