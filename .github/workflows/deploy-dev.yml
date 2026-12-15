@@ -28,6 +28,7 @@ env:
   AWS_ACCOUNT_ID: "645314607648"
   ECR_REPOSITORY: video-platform/core-api
   HOST_NAME_TAG: vip-dev-host
+  BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-}
 
 jobs:
   deploy:

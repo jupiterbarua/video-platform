@@ -30,3 +30,9 @@ variable "github_repository" {
   type        = string
   default     = "jupiterbarua@28349947/video-platform@1466612512"
 }
+
+variable "bedrock_model_id" {
+  description = "Bedrock model for question generation: the EU inference profile of Claude Haiku 4.5."
+  type        = string
+  default     = "eu.anthropic.claude-haiku-4-5-20251001-v1:0"
+}
