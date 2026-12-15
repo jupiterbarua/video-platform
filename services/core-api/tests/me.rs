@@ -49,6 +49,7 @@ fn state(db: PgPool) -> AppState {
         db,
         idp: Arc::new(DisabledIdp),
         jwt: Some(Arc::new(verifier)),
+        generator: Arc::new(core_api::ai::DisabledGenerator),
     }
 }
 

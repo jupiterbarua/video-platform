@@ -22,6 +22,7 @@ fn state_without_database() -> AppState {
         db,
         idp: Arc::new(DisabledIdp),
         jwt: None,
+        generator: Arc::new(core_api::ai::DisabledGenerator),
     }
 }
 

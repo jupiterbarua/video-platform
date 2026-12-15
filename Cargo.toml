@@ -28,6 +28,8 @@ uuid = { version = "1", features = ["v4", "serde"] }
 jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs", "use_pem"] }
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "json"] }
 chrono = { version = "0.4", default-features = false, features = ["serde"] }
+aws-sdk-bedrockruntime = "1"
+aws-smithy-types = "1"
 
 
 
