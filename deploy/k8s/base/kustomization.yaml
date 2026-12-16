@@ -1,0 +1,11 @@
+# kubectl apply -k deploy/k8s/base
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: vip
+resources:
+  - postgres.yaml
+  - core-api.yaml
+images:
+  - name: core-api
+    newName: 645314607648.dkr.ecr.eu-central-1.amazonaws.com/video-platform/core-api
+    newTag: e1438b3e83d01e4ce2fc0ac3e2922bee234faeee   # the tag build.yml pushed; deploy-dev uses the same
