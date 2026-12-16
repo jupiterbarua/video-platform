@@ -17,7 +17,7 @@ variable "project" {
 variable "host_instance_type" {
   description = "Dev host size. t4g.small is enough for Docker Compose."
   type        = string
-  default     = "t4g.small"
+  default     = "t4g.medium"
 }
 
 variable "host_always_on" {
