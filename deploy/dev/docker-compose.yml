@@ -37,6 +37,7 @@ services:
       COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:-}
       COGNITO_ISSUER: ${COGNITO_ISSUER:-}
       COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID:-}
+      BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-}
     ports:
       # Only reachable on the host itself; from your laptop use SSM port forwarding.
       - "127.0.0.1:8080:8080"
