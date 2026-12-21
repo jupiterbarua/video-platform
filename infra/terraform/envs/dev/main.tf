@@ -6,7 +6,7 @@ locals {
   environment = "dev"
   name        = "vip-${local.environment}"
 }
- 
+
 # Always on (free): VPC, public subnets, and private + data subnets in two AZs.
 # RDS needs data subnets in two AZs. No NAT gateway, so private subnets have no
 # internet access, which is fine for a database.
