@@ -1,0 +1,5 @@
+image:
+  repository: 645314607648.dkr.ecr.eu-central-1.amazonaws.com/video-platform/core-api
+  tag: e1438b3e83d01e4ce2fc0ac3e2922bee234faeee
+ingress:
+  host: core-api.vip.localhost

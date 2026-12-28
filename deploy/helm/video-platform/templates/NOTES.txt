@@ -1,0 +1,9 @@
+core-api {{ .Values.image.tag }} is deployed in namespace {{ .Release.Namespace }}.
+
+  kubectl -n {{ .Release.Namespace }} rollout status deploy/core-api
+  kubectl -n {{ .Release.Namespace }} get pods,svc,ingress
+{{- if .Values.ingress.enabled }}
+
+Through Traefik (needs an SSM tunnel to the host's port 80, see the Part 15 guide):
+  curl -H 'Host: {{ .Values.ingress.host }}' http://127.0.0.1:8088/healthz
+{{- end }}

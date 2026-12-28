@@ -1,0 +1,52 @@
+# Defaults for every environment. Per-environment files (e.g. deploy/helm/values/dev.yaml)
+# override only what differs: image repository and tag, ingress host.
+
+image: 
+    # Required: <account>.dkr.ecr.<region>.amazonaws.com/<project>/core-api
+    repository: ""
+    # Required: the git SHA that build.yml pushed. Never "latest".
+    tag: ""
+    pullPolicy: IfNotPresent
+    
+# Created on the host by install-k3s.sh (refreshed every 6 h).
+imagePullSecrets:
+    - name: ecr-pull
+
+coreApi:
+    replicas: 1
+    logLevel: info,core_api=debug
+    # Created on the host by sync-config.sh from SSM; not managed by this chart.
+    configMapName: core-api-config
+    resources: 
+        requests:
+            cpu: 50m
+            memory: 64Mi
+        limits:
+            memory: 256Mi
+service:
+    port: 8080
+
+ingress: 
+    enabled: true
+    # k3s ships Traefik as its ingress controller.
+    className: traefik
+    # Required when enabled, e.g. core-api.vip.localhost
+    host: ""            
+
+postgres:
+    enabled: true
+    image: postgres:17
+    user: vip
+    database: video_platform
+    # Secret with key POSTGRES_PASSWORD, created on the host by sync-config.sh.
+    passwordSecretName: postgres
+    storageClassName: local-path
+    storage: 5Gi
+    resources:
+        requests:
+            cpu: 50m
+            memory: 128Mi
+        limits:
+            memory: 512Mi
+            
+

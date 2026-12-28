@@ -1,0 +1,8 @@
+apiVersion: v2
+name: video-platform
+description: core-api and its dev Postgressfor the video interview platform
+type: application
+# Chart version: bump when the chart's templates change.
+version: 0.1.0
+# The app version is the image tag, set per environment in values (git SHA).
+appVersion: "dev"
