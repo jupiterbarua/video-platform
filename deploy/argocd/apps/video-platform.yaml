@@ -1,0 +1,27 @@
+# The Application Argo CD reconciles: the Helm chart in this repo, with this
+# environment's values, into namespace vip. Applied once by hand (bootstrap);
+# after that, every merge to main is deployed by Argo CD.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: video-platform
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:jupiterbarua/video-platform.git
+    targetRevision: main
+    path: deploy/helm/video-platform
+    helm:
+      releaseName: video-platform
+      valueFiles:
+        - ../values/dev.yaml # relative to the chart folder, same repo
+  destination:
+    server: https://kubernetes.default.svc # the cluster Argo CD runs in
+    namespace: vip
+  syncPolicy:
+    automated:
+      prune: true # objects removed from Git are deleted
+      selfHeal: true # manual changes in the cluster are reverted
+    syncOptions:
+      - CreateNamespace=false # the boot script creates the namespace

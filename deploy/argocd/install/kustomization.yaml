@@ -1,0 +1,34 @@
+# Argo CD, pinned. Upgrade on purpose by changing the version in the URL.
+# Apply: kubectl apply -k deploy/argocd/install --server-side --force-conflicts
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+resources:
+  - namespace.yaml
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.4/manifests/install.yaml
+# Not needed on a single dev cluster: saves memory.
+#  dex: single sign-on (we log in as admin)
+#  notifications: Slack/e-mail on sync events
+#  applicationset: generates many Applications from templates
+patches:
+  - target:
+      kind: Deployment
+      name: argocd-dex-server
+    patch: |-
+      - op: add
+        path: /spec/replicas
+        value: 0
+  - target:
+      kind: Deployment
+      name: argocd-notifications-controller
+    patch: |-
+      - op: add
+        path: /spec/replicas
+        value: 0
+  - target:
+      kind: Deployment
+      name: argocd-applicationset-controller
+    patch: |-
+      - op: add
+        path: /spec/replicas
+        value: 0
