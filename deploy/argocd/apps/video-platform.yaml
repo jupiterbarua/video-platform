@@ -9,7 +9,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: git@github.com:jupiterbarua/video-platform.git
+    repoURL: https://github.com/jupiterbarua/video-platform.git
     targetRevision: main
     path: deploy/helm/video-platform
     helm:
