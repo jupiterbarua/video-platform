@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["services/core-api"]
+members = ["services/core-api" , "services/interview-operator"]
 
 [workspace.package]
 edition = "2021"
