@@ -39,7 +39,7 @@ variable "github_repository" {
 variable "services" {
   description = "One ECR repository per service."
   type        = list(string)
-  default     = ["core-api", "ai-service", "question-video-generator"]
+  default     = ["core-api", "ai-service", "question-video-generator", "interview-operator"]
 }
 
 variable "images_to_keep" {
